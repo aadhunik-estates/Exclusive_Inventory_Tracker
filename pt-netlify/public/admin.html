@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Admin</title>
+<body style="font:15px system-ui;max-width:640px;margin:16px auto;padding:0 14px"><h2>Tracker admin</h2>
+<p><button onclick="go('setup')">1. Connect Telegram</button> <button onclick="go('status')">2. Status</button> <button onclick="addT()">Add old topics</button> <button onclick="go('retry',{})">Retry unsent</button></p>
+<p>Send test to property:</p><div id=p></div><div id=o></div>
+<script>
+let k=sessionStorage.k||(sessionStorage.k=prompt('Admin key'));
+const api=(u,b)=>fetch('/api/admin/'+u,{method:b?'POST':'GET',headers:{'x-admin':k,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const show=(t,x)=>o.insertAdjacentHTML('afterbegin','<h4>'+t+'</h4><pre style="white-space:pre-wrap;background:#eef;padding:8px">'+JSON.stringify(x,null,1)+'</pre>');
+function go(u,b){api(u,u==='setup'?{}:b).then(x=>{show(u,x);if(u==='status')list(x.topics)})}
+function list(t){p.innerHTML=(t||[]).map(n=>'<button style="margin:3px" data-n="'+n.name.replace(/"/g,'&quot;')+'">'+n.name.replace(/</g,'&lt;')+'</button>').join('')}
+p.onclick=e=>{const n=e.target.dataset.n;if(n)api('test',{property:n}).then(x=>show('Test',x))};
+function addT(){const l=prompt('One per line: Name,TopicID');if(l)api('topics',{lines:l}).then(x=>show('Added',x))}
+api('status').then(x=>{list(x.topics);show('Status',x)});
+</script>
