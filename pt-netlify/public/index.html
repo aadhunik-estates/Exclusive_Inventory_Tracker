@@ -70,7 +70,7 @@ function render(){
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" autocapitalize="off">
   <p class="err" style="color:var(--err)">${esc(S.err)}</p><button class="btn" id="go">Sign in</button></div>`;
   const go=async()=>{S.pass=$('#pw').value.trim();if(!S.pass)return;try{S.me=await api('/api/me');LS.set('pt_pass',S.pass);S.err='';render()}catch(e){S.err=e.message;render()}};
-  $('#go').onclick=go;$('#pw').onkeydown=e=>e.key==='Enter'&&go();return}
+  $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};return}
   if(S.done){app.innerHTML=head()+`<main class="center"><h2 class="ok">Report submitted</h2><p>${S.done} message(s) are being posted to the property topics.</p><button class="btn" id="again">Add another report</button></main>`;
   $('#again').onclick=()=>{S.done=null;S.sel=[];S.data={};S.pend=null;render()};return}
   const cards=S.sel.map(card).join('');
